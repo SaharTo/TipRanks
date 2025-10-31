@@ -59,10 +59,14 @@ describe('AutocompleteSearch', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Stocks')).toBeInTheDocument()
-    })
+    }, { timeout: 1000 })
 
-    expect(screen.getByText(/AAPL/i)).toBeInTheDocument()
-    expect(screen.getByText(/Apple Inc/i)).toBeInTheDocument()
+    await waitFor(() => {
+      const container = screen.getByText('Stocks').closest('.dropdown')
+      expect(container).toBeInTheDocument()
+      expect(container?.textContent).toContain('AAPL')
+      expect(container?.textContent).toContain('Apple Inc')
+    }, { timeout: 1000 })
   })
 
   it('displays expert results', async () => {
@@ -84,9 +88,13 @@ describe('AutocompleteSearch', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Experts')).toBeInTheDocument()
-    })
+    }, { timeout: 1000 })
 
-    expect(screen.getByText(/David Chen/i)).toBeInTheDocument()
+    await waitFor(() => {
+      const container = screen.getByText('Experts').closest('.dropdown')
+      expect(container).toBeInTheDocument()
+      expect(container?.textContent).toContain('David Chen')
+    }, { timeout: 1000 })
   })
 
   it('groups results by type', async () => {
@@ -137,6 +145,7 @@ describe('AutocompleteSearch', () => {
 
   it('handles API errors gracefully', async () => {
     const user = userEvent.setup()
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.mocked(api.fetchAutocomplete).mockRejectedValue(new Error('API Error'))
 
     render(<AutocompleteSearch />)
@@ -146,7 +155,9 @@ describe('AutocompleteSearch', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Failed to fetch results/i)).toBeInTheDocument()
-    })
+    }, { timeout: 1000 })
+
+    consoleSpy.mockRestore()
   })
 
   it('does not call API for empty query', async () => {

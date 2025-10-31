@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { renderHook, waitFor } from '@testing-library/react'
+import { renderHook, act } from '@testing-library/react'
 import { useDebounce } from '../useDebounce'
 
 describe('useDebounce', () => {
@@ -8,7 +8,7 @@ describe('useDebounce', () => {
   })
 
   afterEach(() => {
-    vi.restoreAllMocks()
+    vi.useRealTimers()
   })
 
   it('returns initial value immediately', () => {
@@ -32,11 +32,11 @@ describe('useDebounce', () => {
     expect(result.current).toBe('initial')
 
     // Fast-forward time
-    vi.advanceTimersByTime(500)
-
-    await waitFor(() => {
-      expect(result.current).toBe('updated')
+    await act(async () => {
+      vi.advanceTimersByTime(500)
     })
+
+    expect(result.current).toBe('updated')
   })
 
   it('resets timer on rapid changes', async () => {
@@ -48,20 +48,24 @@ describe('useDebounce', () => {
     )
 
     rerender({ value: 'value2', delay: 500 })
-    vi.advanceTimersByTime(300)
+    await act(async () => {
+      vi.advanceTimersByTime(300)
+    })
 
     rerender({ value: 'value3', delay: 500 })
-    vi.advanceTimersByTime(300)
+    await act(async () => {
+      vi.advanceTimersByTime(300)
+    })
 
     // Should still be initial value (timer reset)
     expect(result.current).toBe('value1')
 
     // Complete the delay
-    vi.advanceTimersByTime(200)
-
-    await waitFor(() => {
-      expect(result.current).toBe('value3')
+    await act(async () => {
+      vi.advanceTimersByTime(200)
     })
+
+    expect(result.current).toBe('value3')
   })
 })
 

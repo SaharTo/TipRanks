@@ -37,9 +37,9 @@ TipRanks/
 
 ```bash
 cd backend
-dotnet restore
+dotnet restore TipRanks.Backend.csproj
 cp .env.example .env  # Edit .env with your settings
-dotnet run
+dotnet run --project TipRanks.Backend.csproj
 ```
 
 Backend runs on `http://localhost:5000` (or configured port).
@@ -86,11 +86,13 @@ Frontend runs on `http://localhost:5173`.
 Searches both stocks and experts.
 
 **Example Request:**
+
 ```bash
 curl "http://localhost:5000/api/autocomplete?query=a"
 ```
 
 **Example Response:**
+
 ```json
 [
   {
@@ -113,13 +115,16 @@ curl "http://localhost:5000/api/autocomplete?query=a"
 
 ```bash
 cd backend
-dotnet test
+dotnet test TipRanks.Backend.Tests.csproj
 ```
 
 ### Frontend Tests
 
 ```bash
 cd frontend
+npm test -- --run
+
+# this command used for run test and keep watching
 npm test
 ```
 
@@ -175,14 +180,14 @@ Data is loaded at startup and cached in memory for 24 hours.
 
 ```bash
 cd backend
-dotnet watch run  # Auto-reload on changes
+dotnet watch run --project TipRanks.Backend.csproj
 ```
 
 ### Frontend Development
 
 ```bash
 cd frontend
-npm run dev  # Vite dev server with HMR
+npm run dev
 ```
 
 ## Production Build
@@ -191,18 +196,17 @@ npm run dev  # Vite dev server with HMR
 
 ```bash
 cd backend
-dotnet build --configuration Release
-dotnet run --configuration Release
+dotnet build TipRanks.Backend.csproj --configuration Release
+dotnet run --project TipRanks.Backend.csproj
 ```
 
 ### Frontend
 
 ```bash
 cd frontend
-npm run build  # Output in dist/
+npm run build
 ```
 
 ## License
 
 This project is a demonstration/portfolio piece.
-
